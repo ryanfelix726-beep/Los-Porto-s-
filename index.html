@@ -1,215 +1,478 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Encontre sua loja · CJ Boa Vista Village</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CJ Boa Vista — Listagem Completa de Lojas</title>
   <style>
-    :root{--bg:#efeae0;--fg:#1a1814;--card:rgba(255,255,255,.94);--mut:#686255;--gold:#9c721f;--gold-s:rgba(156,114,31,.14);--ln:rgba(0,0,0,.09);--acc:#b83227;--gps:#2563eb}
-    @media(prefers-color-scheme:dark){:root{--bg:#15130f;--fg:#f2ede2;--card:rgba(28,25,20,.94);--mut:#a59f90;--gold:#d8ad4f;--gold-s:rgba(216,173,79,.18);--ln:rgba(255,255,255,.12)}}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;user-select:none}
-    #v{position:absolute;inset:0;overflow:hidden;touch-action:none}
-    #w{position:absolute;left:0;top:0;width:1191px;height:842px;transform-origin:0 0;will-change:transform}
-    #im,#o{position:absolute;inset:0;width:100%;height:100%}
-    #im{pointer-events:none}
-    .pin{cursor:pointer}
-    .pin circle.d{fill:var(--gold);stroke:#fff;stroke-width:2}
-    .pin text,.me text{font:600 11.5px system-ui,sans-serif;fill:#181612;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;display:none}
-    .z1 .pin text,.pin.on text,.me text{display:block}
-    .pin.on circle.d{r:8.5;fill:var(--acc)}
-    .me circle.d{fill:var(--gps);stroke:#fff;stroke-width:2.5}
-    .pl{fill:none;stroke:var(--acc);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pl 1.6s ease-out infinite}
-    .me .pl{stroke:var(--gps)}
-    @keyframes pl{from{transform:scale(.4);opacity:1}to{transform:scale(2.8);opacity:0}}
-    .rt-bg{stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.85}
-    .rt{stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:10 8;animation:dsh 1s linear infinite}
-    @keyframes dsh{to{stroke-dashoffset:-36}}
-    #top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:10}
-    .sbox{flex:1;display:flex;align-items:center;background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:16px;padding:0 12px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-    #q{flex:1;border:0;background:transparent;color:var(--fg);padding:13px 8px;font:inherit;outline:none;min-width:0}
-    #clr{border:0;background:none;color:var(--mut);font-size:18px;padding:4px;cursor:pointer;display:none}
-    #tools{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 58px);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:10}
-    .rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--card);backdrop-filter:blur(10px);color:var(--fg);font-size:18px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer}
-    .rb.on{background:var(--gold);color:#fff;border-color:var(--gold)}
-    #cp{width:54px;height:54px;border-radius:50%;background:var(--card);border:1px solid var(--ln);box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer}
-    #cp text{font:700 11px system-ui;fill:var(--fg);text-anchor:middle;dominant-baseline:middle}
-    #sheet{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-width:540px;margin:0 auto;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:22px;box-shadow:0 10px 36px rgba(0,0,0,.18);overflow:hidden;z-index:20}
-    #anchors{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;border-bottom:1px solid var(--ln)}
-    #anchors button{flex:none;padding:6px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--gold-s);color:var(--fg);font-size:12px;cursor:pointer}
-    #chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px}
-    #chips button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:none;color:var(--fg);font-size:13px;cursor:pointer}
-    #chips button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
-    #list{max-height:28vh;overflow-y:auto}
-    #list button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--fg);text-align:left;cursor:pointer}
-    #list button:hover{background:var(--gold-s)}
-    #list small{color:var(--mut);font-size:12.5px}
-    #card{padding:14px 16px 16px}
-    #card h2{margin:0;font-size:19px}
-    #card .m{color:var(--mut);font-size:13.5px;margin:4px 0 12px}
-    #card .b{display:flex;gap:8px;flex-wrap:wrap}
-    .bt{padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:none;color:var(--fg);font-weight:500;cursor:pointer}
-    .bt.p{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600;flex:1}
-    #toast{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(20,18,14,.92);color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;width:max-content;max-width:85vw;text-align:center;z-index:30}
-    #anchors::-webkit-scrollbar,#chips::-webkit-scrollbar{display:none}
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --surface-alt: #fafafa;
+      --primary: #143628;
+      --primary-soft: #e8efec;
+      --text: #161616;
+      --muted: #616161;
+      --border: #e2e2e2;
+      --badge-bg: #f0f0f0;
+      --warn-bg: #fff5e6;
+      --warn-text: #8a5300;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 28px 24px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    header .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .btn-clear {
+      padding: 11px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      background: var(--surface-alt);
+    }
+
+    .stats {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .categories-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-cat {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--muted);
+    }
+
+    .tag.status-soon {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      display: none;
+    }
   </style>
 </head>
 <body>
-<div id="v">
-  <div id="w">
-    <!-- Cole aqui o <svg id="im" viewBox="0 0 1191 842" ...>...</svg> do seu ficheiro HTML base -->
-    <svg id="im" viewBox="0 0 1191 842" role="img" aria-label="Planta do térreo">
-      <rect width="1191" height="842" fill="#efeae0"/>
-    </svg>
-    <svg id="o" viewBox="0 0 1191 842"></svg>
-  </div>
-</div>
-<div id="top">
-  <div class="sbox">
-    <input id="q" placeholder="Buscar loja… (ex.: Louis Vuitton)" autocomplete="off">
-    <button id="clr" title="Limpar busca">✕</button>
-  </div>
-</div>
-<div id="tools">
-  <div id="cp" title="Toque para alinhar o norte">
-    <svg viewBox="-32 -32 64 64">
-      <circle r="30" fill="none" stroke="currentColor" opacity=".25"/>
-      <g id="cn"><text id="nt" y="-21">N</text></g>
-      <g id="ca"><path d="M0-27L7 3 0-2-7 3Z" fill="#c0392b"/></g>
-    </svg>
-  </div>
-  <button class="rb" id="zi" title="Aumentar zoom">+</button>
-  <button class="rb" id="zo" title="Diminuir zoom">−</button>
-  <button class="rb" id="bu" title="Bússola">🧭</button>
-  <button class="rb" id="me" title="Marcar onde estou">📍</button>
-</div>
-<div id="sheet">
-  <div id="anchors"></div>
-  <div id="card" hidden>
-    <h2 id="cn2"></h2>
-    <div class="m" id="cm"></div>
-    <div class="b">
-      <button class="bt p" id="fit">Ver trajeto</button>
-      <button class="bt" id="al" hidden>Alinhar bússola</button>
-      <button class="bt" id="x">Outra loja</button>
+  <div class="container">
+    <header>
+      <div class="eyebrow">CJ Boa Vista • Presentes para momentos especiais</div>
+      <h1>Listagem Completa de Lojas</h1>
+      <p>Catálogo completo organizado por categoria com busca flexível e filtro rápido.</p>
+    </header>
+
+    <section class="controls" aria-label="Filtros e busca">
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar loja, marca ou categoria (ex.: Moet, Aquazzura, Shorts Co, Joalheria)..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearBtn" class="btn-clear">Limpar filtros</button>
+      </div>
+      <div class="categories-bar" id="categoriesBar"></div>
+      <div class="stats" id="statsText"></div>
+    </section>
+
+    <main class="grid" id="storesGrid"></main>
+    <div class="empty-state" id="emptyState">
+      Nenhuma loja encontrada para o filtro ou termo pesquisado.
     </div>
   </div>
-  <div id="chips"></div>
-  <div id="list"></div>
-</div>
-<div id="toast"></div>
-<script>
-const D=[{"n":"Galápagos Art House","c":"Arte","x":984.4,"y":511.6},{"n":"Casa Mosche","c":"Casa e Decoração","x":428.7,"y":443.3},{"n":"Cidreira Casa","c":"Casa e Decoração","x":819.5,"y":411.7},{"n":"La Touche de L’Art","c":"Casa e Decoração","x":987.2,"y":426.0},{"n":"Le Creuset","c":"Casa e Decoração","x":814.9,"y":530.9},{"n":"Lumina Crystal","c":"Casa e Decoração","x":535.9,"y":374.2},{"n":"Sua Mesa e Suas Vontades","c":"Casa e Decoração","x":997.2,"y":253.6},{"n":"Suzana Lancaster Decor","c":"Casa e Decoração","x":851.2,"y":492.4},{"n":"Trussardi","c":"Casa e Decoração","x":911.3,"y":399.4},{"n":"Tania Bulhões","c":"Casa e Decoração","x":463.1,"y":500.0},{"n":"Arranjo do Dia","c":"Floricultura","x":349.0,"y":431.8},{"n":"Occhialeria","c":"Ótica","x":550.0,"y":187.1},{"n":"Dogme","c":"Pet","x":517.9,"y":241.9},{"n":"Lecmo","c":"Perfumaria","x":717.2,"y":233.5},{"n":"Jo Malone","c":"Perfumaria","x":451.1,"y":220.0},{"n":"Deco","c":"Acessórios Tech","x":908.7,"y":493.5},{"n":"Stella Costantini","c":"Joalheria","x":803.2,"y":366.6},{"n":"Anima Vinum","c":"Gastronomia","x":876.4,"y":513.4},{"n":"Being Coffee","c":"Gastronomia","x":414.6,"y":487.7},{"n":"Empório Varanda","c":"Gastronomia","x":625.8,"y":308.3},{"n":"Forneria Bernacca","c":"Gastronomia","x":1032.4,"y":441.1},{"n":"Fresco Gelato","c":"Gastronomia","x":756.3,"y":171.4},{"n":"Geiko San","c":"Gastronomia","x":980.4,"y":455.0},{"n":"Oakberry","c":"Gastronomia","x":494.9,"y":460.3},{"n":"Petite Fleur","c":"Gastronomia","x":516.6,"y":436.3},{"n":"Pobre Juan","c":"Gastronomia","x":988.1,"y":89.1},{"n":"Smoov","c":"Gastronomia","x":513.0,"y":189.0},{"n":"Sparkling Moët Hennessy","c":"Gastronomia","x":523.3,"y":476.5},{"n":"TFC Café","c":"Gastronomia","x":326.6,"y":246.8},{"n":"Aba Chapéu","c":"Moda","x":532.6,"y":274.9},{"n":"Brunello Cucinelli","c":"Moda","x":254.4,"y":389.7},{"n":"Friends & Family","c":"Moda","x":763.7,"y":223.9},{"n":"James Perse","c":"Moda","x":317.3,"y":139.6},{"n":"Louis Vuitton","c":"Moda","x":214.2,"y":386.3},{"n":"Aquazzura","c":"Moda","x":826.4,"y":227.2},{"n":"Gianvito Rossi","c":"Moda","x":855.3,"y":223.6},{"n":"Guilenia Bogosian","c":"Moda","x":796.4,"y":398.6},{"n":"CJ Mares","c":"Moda","x":290.5,"y":493.0},{"n":"Casa 22","c":"Moda","x":547.3,"y":112.4},{"n":"Cruise","c":"Moda","x":479.2,"y":218.2},{"n":"Lalibela","c":"Moda","x":800.0,"y":315.5},{"n":"Pucci","c":"Moda","x":331.7,"y":475.6},{"n":"Tann Swim","c":"Moda","x":808.3,"y":115.2},{"n":"Zurik Store","c":"Moda","x":597.5,"y":111.6},{"n":"Austral","c":"Moda","x":758.9,"y":294.7},{"n":"Barthelemy","c":"Moda","x":820.2,"y":494.2},{"n":"Dolce & Gabbana","c":"Moda","x":251.1,"y":184.3},{"n":"Vix Paula Hermanny","c":"Moda","x":607.9,"y":148.4},{"n":"Chemiserie","c":"Moda","x":799.4,"y":341.6},{"n":"ShortsCo","c":"Moda","x":581.8,"y":181.0},{"n":"Bayard","c":"Moda Esportiva","x":780.8,"y":126.8},{"n":"Eclipse","c":"Moda Esportiva","x":990.4,"y":200.4},{"n":"Live!","c":"Moda Esportiva","x":636.6,"y":127.5},{"n":"Rowa","c":"Moda Esportiva","x":549.6,"y":142.5},{"n":"Track & Field","c":"Moda Esportiva","x":418.3,"y":159.4},{"n":"Pacco","c":"Moda Esportiva","x":583.9,"y":231.5},{"n":"Adah Beauty Tech","c":"Saúde e Beleza","x":757.3,"y":197.2},{"n":"Drogaria Discover","c":"Saúde e Beleza","x":725.7,"y":152.6},{"n":"Jussara Hair Village","c":"Saúde e Beleza","x":475.2,"y":171.8},{"n":"Me.Linda","c":"Saúde e Beleza","x":1004.6,"y":157.0},{"n":"Casa Murdock","c":"Barbearia e Tabacaria","x":947.1,"y":561.1},{"n":"Car Station","c":"Veículos e Elétricos","x":813.6,"y":545.0},{"n":"Centurion Cars","c":"Veículos e Elétricos","x":718.2,"y":101.4},{"n":"Europa Motors","c":"Veículos e Elétricos","x":552.3,"y":487.3},{"n":"Lotus (em breve)","c":"Veículos e Elétricos","x":790.2,"y":91.8},{"n":"Cinco Marias","c":"Moda Infantil","x":732.3,"y":363.7},{"n":"Milon","c":"Moda Infantil","x":983.5,"y":174.1}],U={x:758.5,y:266.4},MPP=0.441,PW=1191,PH=842,$=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
-const ANCHORS=[{n:"Ponto Inicial",x:U.x,y:U.y},{n:"Empório Varanda",x:625.8,y:308.3},{n:"Ala Moda / LV",x:250,y:385},{n:"Ala Leste",x:984,y:480}];
-const NODES=[{id:"a",x:280,y:215},{id:"b",x:480,y:215},{id:"c",x:630,y:215},{id:"d",x:760,y:215},{id:"e",x:930,y:215},{id:"f",x:280,y:425},{id:"g",x:480,y:425},{id:"h",x:760,y:425},{id:"i",x:930,y:425},{id:"j",x:758.5,y:266.4}];
-const EDGES=[["a","b"],["b","c"],["c","d"],["d","e"],["a","f"],["f","g"],["g","h"],["h","i"],["b","g"],["d","j"],["j","h"],["e","i"]];
-const v=$("#v"),w=$("#w"),o=$("#o"),cl=(a,b,c)=>Math.max(b,Math.min(c,a));
-let S={x:PW/2,y:PH/2,k:1,r:0},sel=null,comp=false,off=0,lastH=0,placing=false,anim=0;
-const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||o).appendChild(e);return e};
-const routeBg=E("polyline",{class:"rt-bg",opacity:0});
-const route=E("polyline",{class:"rt",opacity:0});
-const rg=E("g",{});E("circle",{r:14,class:"pl"},rg);rg.style.display="none";
-D.forEach(s=>{s.g=E("g",{class:"pin"});s.d=E("circle",{r:5,class:"d"},s.g);E("text",{y:-12,"text-anchor":"middle"},s.g).textContent=s.n;s.g.onclick=e=>{e.stopPropagation();pick(s)}});
-const ug=E("g",{class:"me"});E("circle",{r:14,class:"pl"},ug);E("circle",{r:7,class:"d"},ug);E("text",{y:-14,"text-anchor":"middle"},ug).textContent="Você";
-const pos=(g,x,y)=>g.setAttribute("transform",`translate(${x} ${y}) rotate(${-S.r}) scale(${1/S.k})`);
-const bear=(a,b)=>(Math.atan2(b.x-a.x,-(b.y-a.y))*180/Math.PI+360)%360;
-const card8=h=>["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"][Math.round(((h%360)+360)%360/45)%8];
-function calcPath(start,end){
-  const nearest=p=>NODES.reduce((best,n)=>Math.hypot(n.x-p.x,n.y-p.y)<Math.hypot(best.x-p.x,best.y-p.y)?n:best);
-  const sn=nearest(start),en=nearest(end),dist={},prev={},Q=new Set(NODES.map(n=>n.id));
-  NODES.forEach(n=>dist[n.id]=Infinity);dist[sn.id]=0;
-  while(Q.size){
-    let u=[...Q].reduce((a,b)=>dist[a]<dist[b]?a:b);Q.delete(u);if(u===en.id)break;
-    EDGES.filter(e=>e.includes(u)).forEach(e=>{
-      const v=e[0]===u?e[1]:e[0];if(!Q.has(v))return;
-      const nu=NODES.find(n=>n.id===u),nv=NODES.find(n=>n.id===v),alt=dist[u]+Math.hypot(nu.x-nv.x,nu.y-nv.y);
-      if(alt<dist[v]){dist[v]=alt;prev[v]=u}
+
+  <script>
+    const STORES = [
+      // ARTE
+      { name: "Galápagos Art House", category: "Arte", aliases: ["Galapagos Art House"] },
+
+      // CASA E DECORAÇÃO
+      { name: "Casa Mosche", category: "Casa e Decoração", aliases: [] },
+      { name: "Cidreira Casa", category: "Casa e Decoração", aliases: [] },
+      { name: "La Touche de L'Art", category: "Casa e Decoração", aliases: ["La Touche de Lart"] },
+      { name: "Le Creuset", category: "Casa e Decoração", aliases: [] },
+      { name: "Lumina Crystal", category: "Casa e Decoração", aliases: [] },
+      { name: "Sua mesa e suas vontades", category: "Casa e Decoração", aliases: [] },
+      { name: "Suzana Lancaster Decor", category: "Casa e Decoração", aliases: [] },
+      { name: "Trussardi", category: "Casa e Decoração", aliases: [] },
+      { name: "Tania Bulhões", category: "Casa e Decoração", aliases: ["Tânia Bulhões"] },
+
+      // FLORICULTURA
+      { name: "Arranjo do Dia", category: "Floricultura", aliases: [] },
+
+      // ÓTICA
+      { name: "Occhialeria", category: "Ótica", aliases: ["Ochialeria"] },
+
+      // PET
+      { name: "Dogme", category: "Pet", aliases: [] },
+
+      // PERFUMARIA
+      { name: "Lecmo", category: "Perfumaria", aliases: [] },
+      { name: "Jo Malone", category: "Perfumaria", aliases: [] },
+
+      // ACESSÓRIOS TECH
+      { name: "Deco", category: "Acessórios Tech", aliases: [] },
+
+      // JOALHERIA
+      { name: "Arrais", category: "Joalheria", aliases: [] },
+      { name: "Stella Costantini", category: "Joalheria", aliases: ["Stella Constantini"] },
+
+      // GASTRONOMIA
+      { name: "Anima Vinum", category: "Gastronomia", aliases: ["Ânima Vinum"] },
+      { name: "Being Coffee", category: "Gastronomia", aliases: [] },
+      { name: "Empório Varanda", category: "Gastronomia", aliases: ["Emporio Varanda"] },
+      { name: "Forneria Bernacca", category: "Gastronomia", aliases: [] },
+      { name: "Fresco Gelato", category: "Gastronomia", aliases: [] },
+      { name: "Geiko San", category: "Gastronomia", aliases: [] },
+      { name: "Oakberry", category: "Gastronomia", aliases: [] },
+      { name: "Petite Fleur", category: "Gastronomia", aliases: [] },
+      { name: "Pobre Juan", category: "Gastronomia", aliases: [] },
+      { name: "Smoov", category: "Gastronomia", aliases: [] },
+      { name: "Sparkling Moët Hennessy", category: "Gastronomia", aliases: ["Moet Hennessy", "Sparkling Moet"] },
+      { name: "TFC Café", category: "Gastronomia", aliases: ["TFC Cafe"] },
+
+      // MODA
+      { name: "Aba Chapéu", category: "Moda", aliases: ["Aba Chapeu"] },
+      { name: "Brunello Cucinelli", category: "Moda", aliases: [] },
+      { name: "Friends & Family", category: "Moda", aliases: ["Friends and Family"] },
+      { name: "James Perse", category: "Moda", aliases: [] },
+      { name: "Louis Vuitton", category: "Moda", aliases: [] },
+      { name: "Aquazzura e Gianvitto Rossi", category: "Moda", aliases: ["Aquazzura", "Gianvitto Rossi"], grouped: true },
+      { name: "Guilenia Bogosian", category: "Moda", aliases: [] },
+      { name: "CJ Mares", category: "Moda", aliases: [] },
+      { name: "Casa 22", category: "Moda", aliases: [] },
+      { name: "Cruise", category: "Moda", aliases: [] },
+      { name: "Lalibela", category: "Moda", aliases: [] },
+      { name: "Pucci", category: "Moda", aliases: [] },
+      { name: "Tann Swim", category: "Moda", aliases: [] },
+      { name: "Zurik Store", category: "Moda", aliases: [] },
+      { name: "Austral", category: "Moda", aliases: [] },
+      { name: "Barthelemy", category: "Moda", aliases: ["Barthélemy"] },
+      { name: "Dolce & Gabbanna", category: "Moda", aliases: ["Dolce and Gabbana", "Dolce & Gabanna"] },
+      { name: "Vix Paula Hermanny", category: "Moda", aliases: ["Vix"] },
+      { name: "Chemiserie", category: "Moda", aliases: [] },
+      { name: "ShortsCo", category: "Moda", aliases: ["Shorts Co", "Shorts & Co"] },
+
+      // MODA ESPORTIVA E ACESSÓRIOS
+      { name: "Bayard", category: "Moda Esportiva e Acessórios", aliases: [] },
+      { name: "Eclipse", category: "Moda Esportiva e Acessórios", aliases: [] },
+      { name: "Live!", category: "Moda Esportiva e Acessórios", aliases: ["Live"] },
+      { name: "Rowa", category: "Moda Esportiva e Acessórios", aliases: [] },
+      { name: "Track & Field", category: "Moda Esportiva e Acessórios", aliases: ["Track and Field"] },
+      { name: "Pacco", category: "Moda Esportiva e Acessórios", aliases: [] },
+
+      // SAÚDE E BELEZA
+      { name: "Adah Beauty Tech", category: "Saúde e Beleza", aliases: [] },
+      { name: "Health", category: "Saúde e Beleza", aliases: [] },
+      { name: "Drogaria Discover", category: "Saúde e Beleza", aliases: [] },
+      { name: "Jussara Hair Village", category: "Saúde e Beleza", aliases: [] },
+      { name: "Me.Linda", category: "Saúde e Beleza", aliases: ["Me Linda", "Melinda"] },
+
+      // BARBEARIA E TABACARIA
+      { name: "Casa Murdock", category: "Barbearia e Tabacaria", aliases: [] },
+
+      // VEÍCULOS E ELÉTRICOS
+      { name: "Car Station", category: "Veículos e Elétricos", aliases: [] },
+      { name: "Centurion Cars", category: "Veículos e Elétricos", aliases: [] },
+      { name: "Europa Motors", category: "Veículos e Elétricos", aliases: [] },
+      { name: "Lotus - EM BREVE", category: "Veículos e Elétricos", aliases: ["Lotus"], status: "Em breve" },
+
+      // MODA INFANTIL
+      { name: "Cinco Marias", category: "Moda Infantil", aliases: [] },
+      { name: "Milon", category: "Moda Infantil", aliases: [] }
+    ];
+
+    const CATEGORIES = ["Todas", ...new Set(STORES.map((s) => s.category))];
+    let selectedCategory = "Todas";
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const categoriesBar = document.getElementById("categoriesBar");
+    const storesGrid = document.getElementById("storesGrid");
+    const emptyState = document.getElementById("emptyState");
+    const statsText = document.getElementById("statsText");
+
+    function normalizeText(value) {
+      return (value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function renderCategories() {
+      categoriesBar.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderStores();
+        });
+        categoriesBar.appendChild(btn);
+      });
+    }
+
+    function renderStores() {
+      const query = normalizeText(searchInput.value);
+
+      const filtered = STORES.filter((store) => {
+        const matchesCategory =
+          selectedCategory === "Todas" || store.category === selectedCategory;
+
+        if (!matchesCategory) return false;
+        if (!query) return true;
+
+        const searchable = [
+          store.name,
+          store.category,
+          store.status || "",
+          ...(store.aliases || [])
+        ]
+          .map(normalizeText)
+          .join(" | ");
+
+        return searchable.includes(query);
+      });
+
+      storesGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+      } else {
+        emptyState.style.display = "none";
+        filtered.forEach((store) => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+
+          const cat = document.createElement("span");
+          cat.className = "card-cat";
+          cat.textContent = store.category;
+
+          const title = document.createElement("h2");
+          title.className = "card-title";
+          title.textContent = store.name;
+
+          top.appendChild(cat);
+          top.appendChild(title);
+          card.appendChild(top);
+
+          if (store.status || store.grouped) {
+            const meta = document.createElement("div");
+            meta.className = "card-meta";
+
+            if (store.status) {
+              const statusTag = document.createElement("span");
+              statusTag.className = "tag status-soon";
+              statusTag.textContent = store.status;
+              meta.appendChild(statusTag);
+            }
+
+            if (store.grouped) {
+              const groupTag = document.createElement("span");
+              groupTag.className = "tag";
+              groupTag.textContent = "Duas marcas na entrada";
+              meta.appendChild(groupTag);
+            }
+
+            card.appendChild(meta);
+          }
+
+          storesGrid.appendChild(card);
+        });
+      }
+
+      statsText.textContent = `Exibindo ${filtered.length} de ${STORES.length} entradas • Categoria: ${selectedCategory}`;
+    }
+
+    searchInput.addEventListener("input", renderStores);
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      selectedCategory = "Todas";
+      renderCategories();
+      renderStores();
     });
-  }
-  const pts=[{x:end.x,y:end.y}];let curr=en.id,safe=0;
-  while(curr&&safe++<30){const n=NODES.find(x=>x.id===curr);pts.unshift({x:n.x,y:n.y});curr=prev[curr]}
-  pts.unshift({x:start.x,y:start.y});
-  let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
-  return{pts,meters:Math.max(5,Math.round((len*MPP)/5)*5)};
-}
-function render(){
-  const W=v.clientWidth,H=v.clientHeight;
-  w.style.transform=`translate(${W/2}px,${H/2}px) rotate(${S.r}deg) scale(${S.k}) translate(${-S.x}px,${-S.y}px)`;
-  o.classList.toggle("z",S.k>2.4);w.classList.toggle("z1",S.k>1.3);
-  D.forEach(s=>pos(s.g,s.x,s.y));pos(ug,U.x,U.y);if(sel)pos(rg,sel.x,sel.y);
-  $("#cn").setAttribute("transform",`rotate(${S.r-off})`);$("#nt").setAttribute("transform",`rotate(${-(S.r-off)} 0 -21)`);
-  const ca=$("#ca");ca.style.display=sel?"":"none";if(sel)ca.setAttribute("transform",`rotate(${bear(U,sel)+S.r})`);
-}
-function fly(t,ms=900){
-  cancelAnimationFrame(anim);const a={...S},t0=performance.now(),dr=t.r==null?0:(((t.r-a.r+540)%360)-180);
-  const f=n=>{let p=Math.min(1,(n-t0)/ms);p=1-Math.pow(1-p,3);S.x=a.x+(t.x-a.x)*p;S.y=a.y+(t.y-a.y)*p;S.k=a.k*Math.pow(t.k/a.k,p);S.r=a.r+dr*p;render();if(p<1)anim=requestAnimationFrame(f)};
-  anim=requestAnimationFrame(f);
-}
-function toast(m){const t=$("#toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.opacity=0,3200)}
-function info(){
-  if(!sel)return;const r=calcPath(U,sel),b=bear(U,sel);
-  $("#cn2").textContent=sel.n;
-  $("#cm").textContent=`${sel.c} · ${r.meters} m · ~${Math.max(1,Math.round(r.meters/70))} min a pé · rumo ${card8(b+off)}`;
-  const str=r.pts.map(p=>`${p.x},${p.y}`).join(" ");
-  routeBg.setAttribute("points",str);routeBg.setAttribute("opacity",1);route.setAttribute("points",str);route.setAttribute("opacity",1);
-}
-function pick(s){
-  if(sel)sel.g.classList.remove("on");sel=s;s.g.classList.add("on");rg.style.display="";
-  $("#card").hidden=false;$("#list").hidden=true;$("#chips").hidden=true;$("#anchors").hidden=true;
-  $("#q").blur();$("#al").hidden=!comp;info();startGPS();fly({x:s.x,y:s.y,k:3.8},1000);
-  clearTimeout(pick.t);pick.t=setTimeout(()=>{if(sel===s&&moved<8)go()},2200);
-}
-function go(){const d=Math.hypot(sel.x-U.x,sel.y-U.y);fly({x:(sel.x+U.x)/2,y:(sel.y+U.y)/2,k:cl(Math.min(v.clientWidth,v.clientHeight)*.6/Math.max(d,40),1,3.8)},1400)}
-function fit(){if(!sel)return;const d=Math.hypot(sel.x-U.x,sel.y-U.y);fly({x:(sel.x+U.x)/2,y:(sel.y+U.y)/2,k:cl(Math.min(v.clientWidth,v.clientHeight)*.55/Math.max(d,50),.9,5)})}
-const ANCH=$("#anchors");ANCHORS.forEach(a=>{const b=document.createElement("button");b.textContent="📍 "+a.n;b.onclick=()=>{U.x=a.x;U.y=a.y;if(sel)info();render();toast("Você em: "+a.n)};ANCH.appendChild(b)});
-let cat="";const CH=$("#chips");[...new Set(D.map(s=>s.c))].forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>{cat=cat===c?"":c;[...CH.children].forEach(x=>x.classList.toggle("on",x.textContent===cat));$("#card").hidden=true;list()};CH.appendChild(b)});
-function list(){
-  $("#anchors").hidden=false;$("#chips").hidden=false;const q=$("#q").value.trim().toLowerCase(),l=$("#list");
-  $("#clr").style.display=q?"block":"none";l.innerHTML="";
-  D.filter(s=>s.n.toLowerCase().includes(q)&&(!cat||s.c===cat)).sort((a,b)=>a.n.localeCompare(b.n)).forEach(s=>{
-    const b=document.createElement("button");b.innerHTML=`<span>${s.n}</span><small>${s.c}</small>`;b.onclick=()=>pick(s);l.appendChild(b);
-  });l.hidden=false;
-}
-$("#clr").onclick=()=>{$("#q").value="";$("#card").hidden=true;list()};
-$("#q").oninput=()=>{$("#card").hidden=true;list();const m=[...$("#list").children];if(m.length==1&&$("#q").value.trim().length>=3)m[0].click()};
-$("#q").onkeydown=e=>{if(e.key==="Enter"&&$("#list").children[0])$("#list").children[0].click()};
-$("#q").onfocus=()=>{$("#card").hidden=true;list()};
-$("#x").onclick=()=>{if(sel)sel.g.classList.remove("on");sel=null;route.setAttribute("opacity",0);routeBg.setAttribute("opacity",0);rg.style.display="none";$("#card").hidden=true;$("#q").value="";list();fly({x:PW/2,y:PH/2,k:home()})};
-$("#fit").onclick=fit;$("#zi").onclick=()=>fly({...S,k:cl(S.k*1.6,.6,8)},350);$("#zo").onclick=()=>fly({...S,k:cl(S.k/1.6,.6,8)},350);
-$("#me").onclick=function(){placing=!placing;this.classList.toggle("on",placing);if(placing){startGPS();toast("Toque no mapa onde você está agora")}};
-$("#cp").onclick=()=>{if(!comp)fly({...S,r:0},500)};
-function oh(e){let h=e.webkitCompassHeading;if(h==null){if(e.type!=="deviceorientationabsolute"||e.alpha==null)return;h=360-e.alpha}lastH=h;const t=-(h-off);S.r+=(((t-S.r+540)%360)-180)*.25;render()}
-$("#bu").onclick=async function(){
-  if(comp){comp=false;this.classList.remove("on");removeEventListener("deviceorientationabsolute",oh,true);removeEventListener("deviceorientation",oh,true);$("#al").hidden=true;return}
-  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=="granted")return toast("Permissão da bússola negada")}catch(e){}
-  if(!window.DeviceOrientationEvent)return toast("Este aparelho não tem bússola");
-  comp=true;this.classList.add("on");addEventListener("deviceorientationabsolute",oh,true);addEventListener("deviceorientation",oh,true);$("#al").hidden=!sel;
-  toast("Bússola ativa: o mapa gira com você. Se estiver torto, use Alinhar.");
-};
-$("#al").onclick=()=>{if(!sel||lastH==null)return;off=lastH-bear(U,sel);if(A&&gp)apply();toast("Alinhado! Vire de frente para a loja e confira.");render()};
-const P=new Map();let moved=0,pd=0;const d2=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-v.onpointerdown=e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;cancelAnimationFrame(anim);if(P.size==2)pd=d2()};
-v.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
-if(P.size==1){const r=S.r*Math.PI/180,c=Math.cos(r),s=Math.sin(r);S.x-=(dx*c+dy*s)/S.k;S.y-=(-dx*s+dy*c)/S.k}else if(P.size==2){const d=d2();S.k=cl(S.k*d/pd,.6,8);pd=d}render()};
-v.onpointerup=v.onpointercancel=e=>P.delete(e.pointerId);
-v.onwheel=e=>{e.preventDefault();S.k=cl(S.k*Math.exp(-e.deltaY*.0015),.6,8);render()};
-v.onclick=e=>{
-  if(!placing||moved>8)return;
-  const b=v.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,r=S.r*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
-  U.x=S.x+(dx*c+dy*s)/S.k;U.y=S.y+(-dx*s+dy*c)/S.k;placing=false;$("#me").classList.remove("on");
-  if(gp)A={lat:gp.latitude,lng:gp.longitude,x:U.x,y:U.y};
-  if(sel)info();render();toast(gp?"GPS calibrado: sua posição agora acompanha você":"Posição atualizada");
-};
-let A=null,gid=null,gp=null;
-function startGPS(){
-  if(gid!=null||!navigator.geolocation)return;
-  gid=navigator.geolocation.watchPosition(p=>{gp=p.coords;if(A)apply()},()=>{gid=null;toast("Sem acesso ao GPS: toque em 📍 para marcar onde você está")},{enableHighAccuracy:true,maximumAge:2000});
-  setTimeout(()=>{if(!A&&sel)toast("Toque em 📍 e marque onde você está para calibrar o GPS")},3500);
-}
-function apply(){const e=(gp.longitude-A.lng)*111320*Math.cos(A.lat*Math.PI/180),n=(gp.latitude-A.lat)*110540,m=Math.hypot(e,n),pb=(Math.atan2(e,n)*180/Math.PI-off)*Math.PI/180;U.x=A.x+m*Math.sin(pb)/MPP;U.y=A.y-m*Math.cos(pb)/MPP;if(sel)info();render()}
-const home=()=>Math.min(v.clientWidth/PW,v.clientHeight/PH)*.98;
-addEventListener("resize",()=>{if(!sel){S.k=home();render()}});
-S.k=home();list();render();
-</script>
+
+    renderCategories();
+    renderStores();
+  </script>
 </body>
 </html>
