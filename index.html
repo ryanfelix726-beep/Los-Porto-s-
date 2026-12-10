@@ -81,3 +81,63 @@
   #toast { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); background: rgba(20, 18, 14, 0.92); color: #fff; padding: 9px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 30; max-width: 85vw; text-align: center; }
   #quick::-webkit-scrollbar, #chips::-webkit-scrollbar { display: none; }
 </style>
+// Pontos de referência reais da planta atualizada (para calibrar "Onde estou" sem depender só de GPS)
+const ANCHORS = [
+  { id: "valet", n: "Acesso Valet / Praça", x: 758.5, y: 266.4 },
+  { id: "carrossel", n: "Praça do Carrossel", x: 485.0, y: 310.0 },
+  { id: "eventos", n: "Vila de Eventos", x: 640.0, y: 410.0 },
+  { id: "emporio", n: "Empório Varanda", x: 625.8, y: 308.3 }
+];
+
+// Nós de circulação (alamedas) para evitar que a rota atravesse paredes/lojas
+const NODES = [
+  { id: "n1", x: 310, y: 210 }, { id: "n2", x: 480, y: 210 },
+  { id: "n3", x: 630, y: 210 }, { id: "n4", x: 760, y: 210 },
+  { id: "n5", x: 920, y: 210 }, { id: "n6", x: 310, y: 430 },
+  { id: "n7", x: 480, y: 430 }, { id: "n8", x: 760, y: 430 },
+  { id: "n9", x: 920, y: 430 }, { id: "n10", x: 760, y: 270 }
+];
+
+const EDGES = [
+  ["n1","n2"],["n2","n3"],["n3","n4"],["n4","n5"],
+  ["n1","n6"],["n6","n7"],["n7","n8"],["n8","n9"],
+  ["n2","n7"],["n4","n10"],["n10","n8"],["n5","n9"]
+];
+
+// Calcula o menor caminho pelos corredores entre a posição atual (U) e a loja (sel)
+function findPath(start, end) {
+  const pts = [{ id: "S", x: start.x, y: start.y }, ...NODES, { id: "E", x: end.x, y: end.y }];
+  const nearest = (p) => NODES.reduce((best, n) => 
+    Math.hypot(n.x - p.x, n.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y) ? n : best
+  );
+  const sNode = nearest(start), eNode = nearest(end);
+  
+  // Dijkstra simples no grafo das alamedas
+  const dist = {}, prev = {}, Q = new Set(NODES.map(n => n.id));
+  NODES.forEach(n => dist[n.id] = Infinity);
+  dist[sNode.id] = 0;
+
+  while (Q.size) {
+    let u = [...Q].reduce((a, b) => dist[a] < dist[b] ? a : b);
+    Q.delete(u);
+    if (u === eNode.id) break;
+    EDGES.filter(e => e.includes(u)).forEach(e => {
+      const v = e[0] === u ? e[1] : e[0];
+      if (!Q.has(v)) return;
+      const nu = NODES.find(n => n.id === u), nv = NODES.find(n => n.id === v);
+      const alt = dist[u] + Math.hypot(nu.x - nv.x, nu.y - nv.y);
+      if (alt < dist[v]) { dist[v] = alt; prev[v] = u; }
+    });
+  }
+
+  const path = [{ x: end.x, y: end.y }];
+  let curr = eNode.id;
+  while (curr) {
+    const node = NODES.find(n => n.id === curr);
+    path.unshift({ x: node.x, y: node.y });
+    curr = prev[curr];
+  }
+  path.unshift({ x: start.x, y: start.y });
+  return path;
+}
+        
