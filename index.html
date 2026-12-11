@@ -470,7 +470,7 @@ const ca=$("#ca");ca.style.display=sel?"":"none";if(sel)ca.setAttribute("transfo
 function fly(t,ms=900){cancelAnimationFrame(anim);const a={...S},t0=performance.now(),dr=t.r==null?0:((t.r-a.r+540)%360)-180;
 const f=n=>{let p=Math.min(1,(n-t0)/ms);p=1-Math.pow(1-p,3);S.x=a.x+(t.x-a.x)*p;S.y=a.y+(t.y-a.y)*p;S.k=a.k*Math.pow(t.k/a.k,p);S.r=a.r+dr*p;render();if(p<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
 function toast(m){const t=$("#toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.opacity=0,3200)}
-function info(){if(!sel)return;const d=Math.hypot(sel.x-U.x,sel.y-U.y)*MPP,b=bear(U,sel);
+function info(){if(!sel)return;const d=Math.hypot(sel.x-U.x,sel.y-U.y)*MPP*K,b=bear(U,sel);
 const distM=Math.round(d/5)*5||5,mins=Math.max(1,Math.round(d/70)),rumo=card8(b+off);
 $("#cbadge").textContent=sel.c;
 $("#cn2").textContent=sel.n;
@@ -504,9 +504,21 @@ v.onpointerup=v.onpointercancel=e=>P.delete(e.pointerId);
 v.onwheel=e=>{e.preventDefault();S.k=cl(S.k*Math.exp(-e.deltaY*.0015),.6,8);render()};
 v.onclick=e=>{if(!placing||moved>8)return;const b=v.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,r=S.r*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
 U.x=S.x+(dx*c+dy*s)/S.k;U.y=S.y+(-dx*s+dy*c)/S.k;placing=false;$("#me").classList.remove("on");if(gp)A={lat:gp.latitude,lng:gp.longitude,x:U.x,y:U.y};info();render();toast(gp?"GPS calibrado: sua posição agora acompanha você":"Posição atualizada")};
-let A=null,gid=null,gp=null;
+let A=null,gid=null,gp=null,K=1,calib=null;const CAL=null;
 function startGPS(){if(gid!=null||!navigator.geolocation)return;gid=navigator.geolocation.watchPosition(p=>{gp=p.coords;if(A)apply()},()=>{gid=null;toast("Sem acesso ao GPS: toque em 📍 para marcar onde você está")},{enableHighAccuracy:true,maximumAge:2000});setTimeout(()=>{if(!A&&sel)toast("Toque em 📍 e marque onde você está para calibrar o GPS")},3500)}
-function apply(){const e=(gp.longitude-A.lng)*111320*Math.cos(A.lat*Math.PI/180),n=(gp.latitude-A.lat)*110540,m=Math.hypot(e,n),pb=(Math.atan2(e,n)*180/Math.PI-off)*Math.PI/180;U.x=A.x+m*Math.sin(pb)/MPP;U.y=A.y-m*Math.cos(pb)/MPP;info();render()}
+function apply(){const e=(gp.longitude-A.lng)*111320*Math.cos(A.lat*Math.PI/180),n=(gp.latitude-A.lat)*110540,m=Math.hypot(e,n),pb=(Math.atan2(e,n)*180/Math.PI-off)*Math.PI/180;U.x=A.x+m*Math.sin(pb)/(MPP*K);U.y=A.y-m*Math.cos(pb)/(MPP*K);if(!apply.f){apply.f=1;if(Math.hypot(U.x-PW/2,U.y-PH/2)>900||gp.accuracy>100)toast("Você parece estar fora do shopping ou o GPS está impreciso");else if(!sel)fly({x:U.x,y:U.y,k:2.2},900)}info();render()}
+try{const s=localStorage.getItem("cjcal");if(s)calib=JSON.parse(s)}catch(e){}
+calib=calib||CAL;if(calib){A={lat:calib.lat,lng:calib.lng,x:calib.x,y:calib.y};off=calib.off;K=calib.K||1;startGPS()}
+function calUI(){startGPS();const d=document.createElement("div");d.style.cssText="position:absolute;z-index:40;left:10px;right:10px;top:70px;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:var(--shadow);font-size:14px;touch-action:auto;user-select:text";
+d.innerHTML='<b>Calibração do GPS</b><div id="cs" style="margin:6px 0">Ponto 1: fique parado num lugar reconhecível (ex.: o Carrossel), toque em 📍, marque no mapa onde você está e toque em Capturar.</div><button class="bt p" id="cc">Capturar ponto 1</button><textarea id="co" readonly style="width:100%;height:80px;margin-top:8px;display:none"></textarea>';document.body.appendChild(d);let P1=null;
+$("#cc").onclick=()=>{if(!gp)return toast("Aguardando o GPS… tente de novo");const pt={x:U.x,y:U.y,lat:gp.latitude,lng:gp.longitude};
+if(!P1){P1=pt;$("#cs").textContent="Ponto 2: ande pelo menos 100 m até outro lugar reconhecível (ex.: Louis Vuitton), toque em 📍, marque onde você está e toque em Capturar.";$("#cc").textContent="Capturar ponto 2";return}
+const e=(pt.lng-P1.lng)*111320*Math.cos(P1.lat*Math.PI/180),n=(pt.lat-P1.lat)*110540,dm=Math.hypot(e,n),dp=Math.hypot(pt.x-P1.x,pt.y-P1.y);if(dm<60||dp<40)return toast("Pontos muito próximos: afaste-se mais");
+const th=Math.atan2(e,n)*180/Math.PI,pb=Math.atan2(pt.x-P1.x,-(pt.y-P1.y))*180/Math.PI;
+calib={lat:P1.lat,lng:P1.lng,x:+P1.x.toFixed(1),y:+P1.y.toFixed(1),off:+(((th-pb)%360+360)%360).toFixed(1),K:+(dm/dp/MPP).toFixed(3)};
+try{localStorage.setItem("cjcal",JSON.stringify(calib))}catch(e){}
+A={lat:calib.lat,lng:calib.lng,x:calib.x,y:calib.y};off=calib.off;K=calib.K;$("#co").style.display="block";$("#co").value=JSON.stringify(calib);$("#cs").textContent="Pronto! Calibração aplicada neste aparelho. Copie o texto abaixo e envie ao Claude para valer para todos os clientes.";$("#cc").hidden=true;apply()}}
+if(location.hash==="#calibrar")calUI();
 const home=()=>Math.min(v.clientWidth/PW,v.clientHeight/PH)*.98;
 addEventListener("resize",()=>{if(!sel){S.k=home();render()}});
 S.k=home();list();render();
